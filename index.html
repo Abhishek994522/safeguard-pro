@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeGuard Pro — Construction Safety Platform</title>
+    <meta name="description" content="Enterprise construction safety management with real-time compliance tracking.">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <!-- ═══════════════ AUTH SCREEN (Full-screen gate) ═══════════════ -->
+    <div id="auth-screen" style="display:flex">
+        <div class="auth-card">
+            <div class="auth-head">
+                <div class="auth-logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                    </svg></div>
+                <h2>SafeGuard Pro</h2>
+                <p>Construction Safety Management Platform</p>
+            </div>
+            <div class="auth-body">
+                <div id="auth-error" class="auth-error"></div>
+
+                <!-- LOGIN FORM -->
+                <form id="login-form" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input class="form-input" type="email" id="l-email" placeholder="e.g. admin@safeguard.com"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input class="form-input" type="password" id="l-password" placeholder="Enter your password"
+                            required>
+                    </div>
+                    <button class="btn btn-primary" type="submit"
+                        style="width:100%;justify-content:center;padding:.6rem;margin-top:.3rem"><i data-lucide="log-in"
+                            style="width:14px;height:14px"></i> Sign In</button>
+                    <div class="auth-switch">Don't have an account? <a onclick="switchToSignup()">Sign Up</a></div>
+                    <div class="auth-demo">
+                        <p>Demo Credentials</p>
+                        <div class="demo-cred">admin@safeguard.com / admin123 <span>Owner</span></div>
+                        <div class="demo-cred">sara@safeguard.com / sara123 <span>Manager</span></div>
+                        <div class="demo-cred">john@safeguard.com / john123 <span>Worker</span></div>
+                    </div>
+                </form>
+
+                <!-- SIGNUP FORM -->
+                <form id="signup-form" style="display:none" onsubmit="handleSignup(event)">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input class="form-input" type="text" id="s-name" placeholder="e.g. Ahmed Khan" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input class="form-input" type="email" id="s-email" placeholder="e.g. you@company.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password (min 6 chars)</label>
+                        <input class="form-input" type="password" id="s-password" placeholder="Create a password"
+                            required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select class="form-input" id="s-role">
+                            <option value="Worker">Worker</option>
+                            <option value="MEP Engineer">MEP Engineer</option>
+                            <option value="Site Engineer">Site Engineer</option>
+                            <option value="Manager">Manager</option>
+                            <option value="Owner">Owner</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" type="submit"
+                        style="width:100%;justify-content:center;padding:.6rem;margin-top:.3rem"><i
+                            data-lucide="user-plus" style="width:14px;height:14px"></i> Create Account</button>
+                    <div class="auth-switch">Already have an account? <a onclick="switchToLogin()">Sign In</a></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ APP SHELL (hidden until login) ═══════════════ -->
+    <div id="app-shell" style="display:none;width:100%">
+
+        <!-- ═══════════ SIDEBAR ═══════════ -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                    </svg></div>
+                <div>
+                    <h1>SafeGuard Pro</h1><span>Safety Platform</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-label">Main</div>
+                <button class="nav-btn active" data-page="overview">
+                    <div class="n-icon"><i data-lucide="layout-dashboard"></i></div>Overview
+                </button>
+                <button class="nav-btn" data-page="cycle">
+                    <div class="n-icon"><i data-lucide="rotate-cw"></i></div>5-Stage Cycle
+                </button>
+                <div class="nav-label">Workflow</div>
+                <button class="nav-btn" data-page="login">
+                    <div class="n-icon"><i data-lucide="log-in"></i></div>Login & Roles
+                </button>
+                <button class="nav-btn" data-page="dashboard">
+                    <div class="n-icon"><i data-lucide="bar-chart-3"></i></div>Dashboard<span class="n-badge">3</span>
+                </button>
+                <button class="nav-btn" data-page="equipment">
+                    <div class="n-icon"><i data-lucide="hard-hat"></i></div>Equipment Request
+                </button>
+                <button class="nav-btn" data-page="approval">
+                    <div class="n-icon"><i data-lucide="check-square"></i></div>Manager Approval<span
+                        class="n-badge">2</span>
+                </button>
+                <button class="nav-btn" data-page="compliance">
+                    <div class="n-icon"><i data-lucide="shield-check"></i></div>Compliance
+                </button>
+                <div class="nav-label">System</div>
+                <button class="nav-btn" data-page="records">
+                    <div class="n-icon"><i data-lucide="database"></i></div>Database Records
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="avatar">AK</div>
+                <div style="flex:1">
+                    <div class="u-name">Ahmed Khan</div>
+                    <div class="u-role">Site Manager</div>
+                </div>
+                <button class="logout-btn" onclick="handleLogout()" title="Sign Out"><svg width="14" height="14"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg></button>
+            </div>
+        </aside>
+
+        <!-- ═══════════ MAIN ═══════════ -->
+        <main class="main">
+
+            <!-- ──── OVERVIEW ──── -->
+            <section class="page active" id="page-overview">
+                <div class="pg-head">
+                    <div>
+                        <div class="crumb"><span>Home</span><span class="sep">›</span><span>Overview</span></div>
+                        <h2>Welcome back, Ahmed</h2>
+                        <p>Your safety management overview for today.</p>
+                    </div>
+                    <div class="actions"><button class="btn btn-outline"><i data-lucide="download"
+                                style="width:14px;height:14px"></i> Export</button><button class="btn btn-primary"><i
+                                data-lucide="plus" style="width:14px;height:14px"></i> New Request</button></div>
+                </div>
+                <div class="hero">
+                    <h2>SafeGuard Pro — Interactive Workflow</h2>
+                    <p>End-to-end safety management — from login to compliance tracking. Navigate using the sidebar.</p>
+                    <div class="hero-stats">
+                        <div class="hero-stat">
+                            <div class="val" id="ov-workers">0</div>
+                            <div class="lbl">Active Workers</div>
+                        </div>
+                        <div class="hero-stat">
+                            <div class="val" id="ov-pending">0</div>
+                            <div class="lbl">Pending Requests</div>
+                        </div>
+                        <div class="hero-stat">
+                            <div class="val">Real-time</div>
+                            <div class="lbl">Alerts</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid g5">
+                    <div class="fc" onclick="goToPage('login')" style="cursor:pointer">
+                        <div class="fc-top" style="--c:var(--primary)">
+                            <div class="fc-icon" style="background:var(--primary-50)"><i data-lucide="log-in"
+                                    style="width:16px;height:16px;color:var(--primary)"></i></div><span class="fc-tag"
+                                style="color:var(--primary)">Stage 01</span>
+                        </div>
+                        <h4>Login & Roles</h4>
+                        <p>4 role types · credential auth</p>
+                    </div>
+                    <div class="fc" onclick="goToPage('dashboard')" style="cursor:pointer">
+                        <div class="fc-top">
+                            <div class="fc-icon" style="background:var(--green-50)"><i data-lucide="bar-chart-3"
+                                    style="width:16px;height:16px;color:var(--green-600)"></i></div><span class="fc-tag"
+                                style="color:var(--green-600)">Stage 02</span>
+                        </div>
+                        <h4>Dashboard</h4>
+                        <p>Live stats & PPE checklist</p>
+                    </div>
+                    <div class="fc" onclick="goToPage('equipment')" style="cursor:pointer">
+                        <div class="fc-top">
+                            <div class="fc-icon" style="background:var(--amber-50)"><i data-lucide="hard-hat"
+                                    style="width:16px;height:16px;color:var(--amber-600)"></i></div><span class="fc-tag"
+                                style="color:var(--amber-600)">Stage 03</span>
+                        </div>
+                        <h4>Equipment</h4>
+                        <p>4-step validated form</p>
+                    </div>
+                    <div class="fc" onclick="goToPage('approval')" style="cursor:pointer">
+                        <div class="fc-top">
+                            <div class="fc-icon" style="background:var(--primary-50)"><i data-lucide="check-square"
+                                    style="width:16px;height:16px;color:var(--primary)"></i></div><span class="fc-tag"
+                                style="color:var(--primary)">Stage 04</span>
+                        </div>
+                        <h4>Approval</h4>
+                        <p>Manager review workflow</p>
+                    </div>
+                    <div class="fc" onclick="goToPage('compliance')" style="cursor:pointer">
+                        <div class="fc-top">
+                            <div class="fc-icon" style="background:var(--green-50)"><i data-lucide="shield-check"
+                                    style="width:16px;height:16px;color:var(--green-600)"></i></div><span class="fc-tag"
+                                style="color:var(--green-600)">Stage 05</span>
+                        </div>
+                        <h4>Compliance</h4>
+                        <p>Score & cert tracking</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ──── 5-STAGE CYCLE ──── -->
+            <section class="page" id="page-cycle">
+                <div class="pg-head">
+                    <div>
+                        <div class="crumb"><span>Home</span><span class="sep">›</span><span>5-Stage Cycle</span></div>
+                        <h2>5-Stage Safety Management Cycle</h2>
+                        <p>Click any stage to explore it in detail.</p>
+                    </div>
+                </div>
+                <div class="card" style="padding:1.5rem">
+                    <div class="pipeline">
+                        <div class="pipe-step" onclick="goToPage('login')">
+                            <div class="ps-circle"><i data-lucide="log-in"></i></div>
+                            <div class="ps-num">Step 01</div>
+                            <h4>Login & Role</h4>
+                            <p>ID, password, role select</p>
+                        </div>
+                        <div class="pipe-step" onclick="goToPage('dashboard')">
+                            <div class="ps-circle"><i data-lucide="layout-dashboard"></i></div>
+                            <div class="ps-num">Step 02</div>
+                            <h4>Dashboard</h4>
+                            <p>Stats, checklist, alerts</p>
+                        </div>
+                        <div class="pipe-step" onclick="goToPage('equipment')">
+                            <div class="ps-circle"><i data-lucide="clipboard-list"></i></div>
+                            <div class="ps-num">Step 03</div>
+                            <h4>Equipment</h4>
+                            <p>4-step form, routed</p>
+                        </div>
+                        <div class="pipe-step" onclick="goToPage('approval')">
+                            <div class="ps-circle"><i data-lucide="check-circle"></i></div>
+                            <div class="ps-num">Step 04</div>
+                            <h4>Approval</h4>
+                            <p>Review & approve</p>
+                        </div>
+                        <div class="pipe-step" onclick="goToPage('compliance')">
+                            <div class="ps-circle"><i data-lucide="shield-check"></i></div>
+                            <div class="ps-num">Step 05</div>
+                            <h4>Compliance</h4>
+                            <p>Score, certs, logs</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid g5" style="margin-top:1rem">
+                    <div class="card" onclick="goToPage('login')"
+                        style="cursor:pointer;border-top:2px solid var(--primary)"><i data-lucide="log-in"
+                            style="width:20px;height:20px;color:var(--primary);margin-bottom:.5rem"></i>
+                        <h3 style="font-size:.82rem">Login & Role Selection</h3>
+                        <p style="font-size:.68rem;color:var(--slate-500);margin:.2rem 0 .5rem">Authenticate with
+                            Employee ID & password.</p><span class="btn-tag">Any Credentials</span>
+                    </div>
+                    <div class="card" onclick="goToPage('dashboard')"
+                        style="cursor:pointer;border-top:2px solid var(--green-500)"><i data-lucide="bar-chart-3"
+                            style="width:20px;height:20px;color:var(--green-600);margin-bottom:.5rem"></i>
+                        <h3 style="font-size:.82rem">Dashboard & Overview</h3>
+                        <p style="font-size:.68rem;color:var(--slate-500);margin:.2rem 0 .5rem">Role-specific live
+                            stats.</p><span class="btn-tag"
+                            style="background:var(--green-50);color:var(--green-700)">Real-time</span>
+                    </div>
+                    <div class="card" onclick="goToPage('equipment')"
+                        style="cursor:pointer;border-top:2px solid var(--amber-500)"><i data-lucide="clipboard-list"
+                            style="width:20px;height:20px;color:var(--amber-600);margin-bottom:.5rem"></i>
+                        <h3 style="font-size:.82rem">Equipment Request</h3>
+                        <p style="font-size:.68rem;color:var(--slate-500);margin:.2rem 0 .5rem">4-step validated PPE
+                            form.</p><span class="btn-tag"
+                            style="background:var(--amber-50);color:var(--amber-600)">4-Step</span>
+                    </div>
+                    <div class="card" onclick="goToPage('approval')"
+                        style="cursor:pointer;border-top:2px solid var(--primary)"><i data-lucide="check-square"
+                            style="width:20px;height:20px;color:var(--primary);margin-bottom:.5rem"></i>
+                        <h3 style="font-size:.82rem">Manager Approval</h3>
+                        <p style="font-size:.68rem;color:var(--slate-500);margin:.2rem 0 .5rem">Review & approve
+                            requests.</p><span class="btn-tag">Manager Review</span>
+                    </div>
+                    <div class="card" onclick="goToPage('compliance')"
+                        style="cursor:pointer;border-top:2px solid var(--green-500)"><i data-lucide="shield-check"
+                            style="width:20px;height:20px;color:var(--green-600);margin-bottom:.5rem"></i>
+                        <h3 style="font-size:.82rem">Compliance Tracking</h3>
+                        <p style="font-size:.68rem;color:var(--slate-500);margin:.2rem 0 .5rem">PPE compliance scores.
+                        </p><span class="btn-tag" style="background:var(--green-50);color:var(--green-700)">87%</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ──── LOGIN ──── -->
+            <section class="page" id="page-login">
+                <div class="pg-head">
+                    <div>
+                        <div class="crumb"><span>Home</span><span class="sep">›</span><span>Workflow</span><span
+                                class="sep">›</span><span>Login & Roles</span></div>
+                        <h2>Login & Role Selection</h2>
+                        <p>Step-by-step authentication — select a role to see its dashboard.</p>
+                    </div>
+                    <div class="actions"><span class="btn-tag">Stage 01</span></div>
+                </div>
+                <div class="grid g-4060">
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>Authentication Steps</h3>
+                        </div>
+                        <div class="step-list">
+                            <div class="step-item">
+                                <div class="si-num">1</div>
+                                <div class="si-icon"><i data-lucide="globe" style="width:14px;height:14px"></i></div>
+                                <div>
+                                    <h4>Open Web Interface</h4>
+                                    <p>Navigate to SafeGuard Pro login page</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="si-num">2</div>
+                                <div class="si-icon"><i data-lucide="id-card" style="width:14px;height:14px"></i></div>
+                                <div>
+                                    <h4>Enter Email & Password</h4>
+                                    <p>Use your registered credentials</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="si-num">3</div>
+                                <div class="si-icon"><i data-lucide="user-plus" style="width:14px;height:14px"></i>
+                                </div>
+                                <div>
+                                    <h4>Or Sign Up</h4>
+                                    <p>Create new account with role selection</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="si-num">4</div>
+                                <div class="si-icon"><i data-lucide="user" style="width:14px;height:14px"></i></div>
+                                <div>
+                                    <h4>Role-Based Access</h4>
+                                    <p>Manager/Owner: full CRUD · Worker: view only</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="si-num">5</div>
+                                <div class="si-icon"><i data-lucide="check-circle" style="width:14px;height:14px"></i>
+                                </div>
+                                <div>
+                                    <h4>Dashboard Access</h4>
+                                    <p>Landing page depends on your role</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div
+                            style="font-size:.6rem;font-weight:600;color:var(--slate-400);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.7rem">
+                            Available Roles</div>
+                        <div class="grid g2">
+                            <div class="rc">
+                                <div class="rc-icon"><i data-lucide="crown" style="width:22px;height:22px"></i></div>
+                                <h4>Owner</h4>
+                                <p>Full system access, manage all records and users</p>
+                            </div>
+                            <div class="rc">
+                                <div class="rc-icon"><i data-lucide="briefcase" style="width:22px;height:22px"></i>
+                                </div>
+                                <h4>Manager</h4>
+                                <p>Approve requests, manage workers & compliance</p>
+                            </div>
+                            <div class="rc">
+                                <div class="rc-icon"><i data-lucide="zap" style="width:22px;height:22px"></i></div>
+                                <h4>MEP Engineer</h4>
+                                <p>Electrical & plumbing compliance, HV alerts</p>
+                            </div>
+                            <div class="rc">
+                                <div class="rc-icon"><i data-lucide="hard-hat" style="width:22px;height:22px"></i></div>
+                                <h4>Worker</h4>
+                                <p>PPE checklist, request form, daily check-in</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ──── DASHBOARD ──── -->
+            <section class="page" id="page-dashboard">
+                <div class="pg-head">
+                    <div>
+                        <div class="crumb"><span>Home</span><span class="sep">›</span><span>Workflow</span><span
+                                class="sep">›</span><span>Dashboard</span></div>
+                        <h2>Dashboard & Overview</h2>
+                        <p>Role-specific dashboard with live safety data, alerts and PPE checklist.</p>
+                    </div>
+                    <div class="actions"><span class="btn-tag"
+                            style="background:var(--green-50);color:var(--green-700)">Stage 02</span></div>
+                </div>
+                <div class="grid g4" style="margin-bottom:1rem">
+                    <div class="st">
+                        <div class="st-top">
+                            <div class="st-icon" style="background:var(--primary-50)"><i data-lucide="users"
+                                    style="width:17px;height:17px;color:var(--primary)"></i></div><span class="st-trend"
+                                style="background:var(--green-50);color:var(--green-700)">↑ 12%</span>
+                        </div>
+                        <div class="st-val" id="stat-workers">0</div>
+                        <div class="st-label">Active Workers</div>
+                    </div>
+                    <div class="st">
+                        <div class="st-top">
+                            <div class="st-icon" style="background:var(--green-50)"><i data-lucide="shield-check"
+                                    style="width:17px;height:17px;color:var(--green-600)"></i></div><span
+                                class="st-trend" style="background:var(--green-50);color:var(--green-700)">↑ 3%</span>
+                        </div>
+                        <div class="st-val" id="stat-compliance">0%</div>
+                        <div class="st-label">PPE Compliance</div>
+                    </div>
+                    <div class="st">
+                        <div class="st-top">
+                            <div class="st-icon" style="background:var(--red-50)"><i data-lucide="alert-triangle"
+                                    style="width:17px;height:17px;color:var(--red-600)"></i></div><span class="st-trend"
+                                style="background:var(--red-50);color:var(--red-600)">↑ 1</span>
+                        </div>
+                        <div class="st-val" id="stat-alerts">0</div>
+                        <div class="st-label">Open Alerts</div>
+                    </div>
+                    <div class="st">
+                        <div class="st-top">
+                            <div class="st-icon" style="background:var(--amber-50)"><i data-lucide="clipboard-check"
+                                    style="width:17px;height:17px;color:var(--amber-600)"></i></div><span
+                                class="st-trend" style="background:var(--green-50);color:var(--green-700)">↑ 5</span>
+                        </div>
+                        <div class="st-val" id="stat-inspections">0</div>
+                        <div class="st-label">Inspections</div>
+                    </div>
+                </div>
+                <div class="grid g-4060">
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>Quick Features</h3>
+                        </div>
+                        <div class="df">
+                            <div class="df-icon" style="background:var(--primary-50)"><i data-lucide="trending-up"
+                                    style="width:16px;height:16px;color:var(--primary)"></i></div>
+                            <div>
+                                <h4>Real-time Stats</h4>
+                                <p>Live worker counts, compliance %</p>
+                            </div>
+                        </div>
+                        <div class="df">
+                            <div class="df-icon" style="background:var(--amber-50)"><i data-lucide="bell"
+                                    style="width:16px;height:16px;color:var(--amber-600)"></i></div>
+                            <div>
+                                <h4>Safety Alerts</h4>
+                                <p>Immediate hazard notifications</p>
+                            </div>
+                        </div>
+                        <div class="df">
+                            <div class="df-icon" style="background:var(--green-50)"><i data-lucide="check-circle"
+                                    style="width:16px;height:16px;color:var(--green-600)"></i></div>
+                            <div>
+                                <h4>PPE Checklist</h4>
+                                <p>Daily verification of equipment</p>
+                            </div>
+                        </div>
+                        <div class="df">
+                            <div class="df-icon" style="background:var(--slate-100)"><i data-lucide="rocket"
+                                    style="width:16px;height:16px;color:var(--slate-600)"></i></div>
+                            <div>
+                                <h4>Quick Actions</h4>
+                                <p>Request equipment, report hazards</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div
+                            style="font-size:.6rem;font-weight:600;color:var(--slate-400);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.7rem">
+                            Role-Specific Views</div>
+                        <div class="grid g2">
+                            <div class="rm rm-p">
+                                <div class="rm-h"><i data-lucide="hard-hat"
+                                        style="width:15px;height:15px;color:var(--primary)"></i>
+                                    <h4>Worker</h4>
+                                </div>
+                                <ul>
+                                    <li>PPE daily check-in</li>
+                                    <li>Equipment request</li>
+                                    <li>Safety alerts</li>
+                                </ul>
+                            </div>
+                            <div class="rm rm-a">
+                                <div class="rm-h"><i data-lucide="zap"
+                                        style="width:15px;height:15px;color:var(--amber-500)"></i>
+                                    <h4>MEP Engineer</h4>
+                                </div>
+                                <ul>
+                                    <li>HV isolation alerts</li>
+                                    <li>Electrical permits</li>
+                                    <li>Tool certification</li>
+                                </ul>
+                            </div>
+                            <div class="rm rm-g">
+                                <div class="rm-h"><i data-lucide="building"
+                                        style="width:15px;height:15px;color:var(--green-500)"></i>
+                                    <h4>Site Engineer</h4>
+                                </div>
+                                <ul>
+                                    <li>Structural inspections</li>
+                                    <li>Load permits</li>
+                                    <li>Crane monitoring</li>
+                                </ul>
+                            </div>
+                            <div class="rm rm-r">
+                                <div class="rm-h"><i data-lucide="briefcase"
+                                        style="width:15px;height:15px;color:var(--red-500)"></i>
+                                    <h4>Manager</h4>
+                                </div>
+                                <ul>
+                                    <li>Pending approvals</li>
+                                    <li>Team overview</li>
+                                    <li>Compliance reports</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ──── EQUIPMENT REQUEST (Complete 4-Step Form) ──── -->
+            <section class="page" id="page-equipment">
+                <div class="pg-head">
+                    <div>
+                        <div class="crumb"><span>Home</span><span class="sep">›</span><span>Workflow</span><span
+                                class="sep">›</span><span>Equipment Request</span></div>
+                        <h2>Equipment Request — 4-Step Form</h2>
+                        <p>Fill out each step to submit your PPE request. All fields are validated.</p>
+                    </div>
+                    <div class="actions"><span class="btn-tag"
+                            style="background:var(--amber-50);color:var(--amber-600)">Stage 03</span></div>
+                </div>
+
+                <!-- Progress bar -->
+                <div class="eq-progress">
+                    <div class="eq-bar">
+                        <div class="eq-fill" id="eq-fill" style="width:25%"></div>
+                    </div>
+                    <div class="eq-steps-row">
+                        <div class="eq-s eq-s-active" data-eqs="1"><span class="eq-s-num">1</span> Equipment</div>
+                        <div class="eq-s" data-eqs="2"><span class="eq-s-num">2</span> Details</div>
+                        <div class="eq-s" data-eqs="3"><span class="eq-s-num">3</span> Justification</div>
+                        <div class="eq-s" data-eqs="4"><span class="eq-s-num">4</span> Review</div>
+                    </div>
+                </div>
+
+                <!-- STEP 1: Equipment Selection -->
+                <div class="eq-panel eq-panel-active" id="eq-step-1">
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>Select PPE Items</h3><span class="eq-req">* Select at least 1 item</span>
+                        </div>
+                        <div class="chips" id="eq-chips">
+                            <button class="chip eq-chip" data-item="Hard Hat"><i data-lucide="hard-hat"
+                                    style="width:14px;height:14px"></i> Hard Hat</button>
+                            <button class="chip eq-chip" data-item="Safety Vest"><i data-lucide="shirt"
+                                    style="width:14px;height:14px"></i> Safety Vest</button>
+                            <button class="chip eq-chip" data-item="Eye Protection"><i data-lucide="eye"
+                                    style="width:14px;height:14px"></i> Eye Protection</button>
+                            <button class="chip eq-chip" data-item="Gloves"><i data-lucide="hand"
+                                    style="width:14px;height:14px"></i> Gloves</button>
+                            <button class="chip eq-chip" data-item="Safety Boots"><i data-lucide="footprints"
+                                    style="width:14px;height:14px"></i> Safety Boots</button>
+                            <button class="chip eq-chip" data-item="Harness"><i data-lucide="cable"
+                                    style="width:14px;height:14px"></i> Harness</button>
+                            <button class="chip eq-chip" data-item="Ear Protection"><i data-lucide="headphones"
+                                    style="width:14px;height:14px"></i> Ear Protection</button>
+                            <button class="chip eq-chip" data-item="Respirator"><i data-lucide="wind"
+                                    style="width:14px;height:14px"></i> Respirator</button>
+                            <button class="chip eq-chip" data-item="Face Shield"><i data-lucide="shield"
+                                    style="width:14px;height:14px"></i> Face Shield</button>
+                            <button class="chip eq-chip" data-item="High-Vis Jacket"><i data-lucide="sun"
+                                    style="width:14px;height:14px"></i> High-Vis Jacket</button>
+                        </div>
+                        <div class="eq-selected-count" id="eq-sel-count">0 items selected</div>
+                    </div>
+                    <div class="eq-nav">
+                        <div></div><button class="btn btn-primary" onclick="eqNext()"><i data-lucide="arrow-right"
+                                style="width:14px;height:14px"></i> Next: Work Details</button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Work Details -->
+                <div class="eq-panel" id="eq-step-2">
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>Work Details</h3><span class="eq-req">* All fields required</span>
+                        </div>
+                        <div class="grid g2" style="gap:.8rem">
+                            <div class="form-group">
+                                <label class="form-label">Zone</label>
+                                <select class="form-input" id="eq-zone">
+                                    <option value="">— Select zone —</option>
+                                    <option value="Zone A">Zone A — Main Building</option>
+                                    <option value="Zone B">Zone B — East Wing</option>
+                                    <option value="Zone C">Zone C — Basement</option>
+                                    <option value="Zone D">Zone D — Exterior</option>
+                                    <option value="Zone E">Zone E — Rooftop</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Floor / Level</label>
+                                <select class="form-input" id="eq-floor">
+                                    <option value="">— Select floor —</option>
+                                    <option value="Basement">Basement</option>
+                                    <option value="Ground Floor">Ground Floor</option>
+                                    <option value="Floor 1">Floor 1</option>
+                                    <option value="Floor 2">Floor 2</option>
+                                    <option value="Floor 3">Floor 3</option>
+                                    <option value="Floor 4">Floor 4</option>
+                                    <option value="Floor 5">Floor 5</option>
+                                    <option value="Rooftop">Rooftop</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Work Type</label>
+                                <select class="form-input" id="eq-worktype">
+                                    <option value="">— Select type —</option>
+                                    <option value="Structural">Structural Work</option>
+                                    <option value="Electrical">Electrical Installation</option>
+                                    <option value="Plumbing">Plumbing / MEP</option>
+                                    <option value="Welding">Welding & Fabrication</option>
+                                    <option value="Demolition">Demolition</option>
+                                    <option value="Height Work">Working at Heights</option>
+                                    <option value="Confined Space">Confined Space Entry</option>
+                                    <option value="General">General Construction</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Hazard Level</label>
+                                <select class="form-input" id="eq-hazard">
+                                    <option value="">— Select hazard level —</option>
+                                    <option value="Low">Low — Standard precautions</option>
+                                    <option value="Medium">Medium — Enhanced PPE required</option>
+                                    <option value="High">High — Full protection needed</option>
+                                    <option value="Critical">Critical — Supervisor oversight</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="eq-nav"><button class="btn btn-outline" onclick="eqPrev()"><i data-lucide="arrow-left"
+                                style="width:14px;height:14px"></i> Back</button><button class="btn btn-primary"
+                            onclick="eqNext()"><i data-lucide="arrow-right" style="width:14px;height:14px"></i> Next:
+                            Justification</button></div>
+                </div>
+
+                <!-- STEP 3: Justification & Urgency -->
+                <div class="eq-panel" id="eq-step-3">
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>Justification & Urgency</h3><span class="eq-req">* Min 20 characters</span>
+                        </div>
+                        <div class="form-group" style="margin-bottom:.8rem">
+                            <label class="form-label">Reason for Request</label>
+                            <textarea class="form-input" id="eq-reason" rows="4"
+                                placeholder="Explain why this equipment is needed (minimum 20 characters)..."
+                                style="resize:vertical;font-family:'Inter',sans-serif"></textarea>
+                            <div class="eq-char-count"><span id="eq-char-num">0</span> / 20 min characters</div>
+                        </div>
+                        <div class="grid g2" style="gap:.8rem">
+                            <div class="form-group">
+                                <label class="form-label">Urgency Level</label>
+                                <select class="form-input" id="eq-urgency">
+                                    <option value="">— Select urgency —</option>
+                                    <option value="low">Low — Within 1 week</option>
+                                    <option value="medium">Medium — Within 2 days</option>
+                                    <option value="high">High — Within 24 hours</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Needed By (Date)</label>
+                                <input class="form-input" type="date" id="eq-date">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="eq-nav"><button class="btn btn-outline" onclick="eqPrev()"><i data-lucide="arrow-left"
+                                style="width:14px;height:14px"></i> Back</button><button class="btn btn-primary"
+                            onclick="eqNext()"><i data-lucide="arrow-right" style="width:14px;height:14px"></i> Next:
+                            Review</button></div>
+                </div>
+
+                <!-- STEP 4: Review & Submit -->
+                <div class="eq-panel" id="eq-step-4">
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>Review Your Request</h3><span class="eq-req">Verify all details</span>
+                        </div>
+                        <div class="eq-review" id="eq-review-body"><!-- filled by JS --></div>
+                        <div style="margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--border)">
+                            <label
+                                style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;font-size:.78rem;color:var(--slate-700)">
+                                <input type="checkbox" id="eq-ack" style="margin-top:2px;accent-color:var(--primary)">
+                                <span>I confirm that the items listed above are required for safe operations at the
+                                    specified work zone. I understand this request will be routed to a manager for
+                                    approval.</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="eq-nav"><button class="btn btn-outline" onclick="eqPrev()"><i data-lucide="arrow-left"
+                                style="width:14px;height:14px"></i> Back</button><button class="btn btn-primary"
+                            id="eq-submit-btn" onclick="eqSubmit()"><i data-lucide="send"
+                                style="width:14px;height:14px"></i> Submit Request</button></div>
+                </div>
+
+                <!-- SUCCESS STATE -->
+                <div class="eq-panel" id="eq-step-success" style="display:none">
+                    <div class="card" style="text-align:center;padding:3rem 2rem">
+                        <div
+                            style="width:64px;height:64px;background:var(--green-50);border-radius:50%;display:inline-grid;place-items:center;margin-bottom:1rem">
+                            <i data-lucide="check-circle" style="width:32px;height:32px;color:var(--green-600)"></i>
+                        </div>
+                        <h2 style="font-size:1.3rem;font-weight:700;color:var(--slate-900);margin-bottom:.3rem">Request
+                            Submitted!</h2>
+                        <p style="font-size:.82rem;color:var(--slate-500);max-width:400px;margin:0 auto .5rem">Your
+                            equipment request <strong id="eq-success-id"></strong> has been submitted and is pending
+                            manager approval.</p>
+                        <div style="display:flex;gap:.5rem;justify-content:center;margin-top:1rem">
+                            <button class="btn btn-outline" onclick="eqReset()"><i data-lucide="plus"
+                                    style="width:14px;height:14px"></i> New Request</button>
+                            <button class="btn btn-primary" onclick="goToPage('approval')"><i data-lucide="check-square"
+                                    style="width:14px;height:14px"></i> View Approvals</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Request History -->
+                <div class="card" style="margin-top:1rem">
+                    <div class="card-head">
+                        <h3>Your Recent Requests</h3><button class="btn btn-outline btn-sm"
+                            onclick="loadMyRequests()"><i data-lucide="refresh-cw" style="width:12px;height:12px"></i>
+                            Refresh</button>
+                    </div>
+                    <div style="overflow-x:auto">
+                        <table class="tbl">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Items</th>
+                                    <th>Zone</th>
+                                    <th>Urgency</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eq-history-tbody">
+                                <tr>
+                                    <td colspan="6" style="text-align:center;padding:1.5rem;color:var(--slate-400)">
+                                        Loading requests...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ──── MANAGER APPROVAL ──── -->
+            <section class="page" id="page-approval">
+                <div class="pg-head">
+                    <div>
+                        <div class="crumb"><span>Home</span><span class="sep">›</span><span>Workflow</span><span class="sep">›</span><span>Manager Approval</span></div>
+                        <h2>Manager Approval</h2>
+                        <p>Review, approve or reject incoming equipment requests. Data persists in IndexedDB.</p>
+                    </div>
+                    <div class="actions"><span class="btn-tag" style="background:var(--primary-50);color:var(--primary)">Stage 04</span><button class="btn btn-outline"><i data-lucide="filter" style="width:14px;height:14px"></i>
+            Filter</button></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Worker</th>
+                    <th>Items</th>
+                    <th>Zone</th>
+                    <th>Urgency</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="approval-tbody"><!-- DB-driven --></tbody>
+        </table>
+    </div>
+    </section>
+
+    <!-- ──── COMPLIANCE ──── -->
+    <section class="page" id="page-compliance">
+        <div class="pg-head">
+            <div>
+                <div class="crumb"><span>Home</span><span class="sep">›</span><span>Workflow</span><span
+                        class="sep">›</span><span>Compliance</span></div>
+                <h2>Compliance Tracking</h2>
+                <p>Track PPE compliance scores and certifications.</p>
+            </div>
+            <div class="actions"><span class="btn-tag" style="background:var(--green-50);color:var(--green-700)">Stage
+                    05</span></div>
+        </div>
+        <div class="grid g-6040">
+            <div class="card" style="text-align:center">
+                <div class="gauge-wrap">
+                    <div class="gauge">
+                        <svg width="180" height="180" viewBox="0 0 180 180">
+                            <defs>
+                                <linearGradient id="gGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="var(--primary)" />
+                                    <stop offset="100%" stop-color="var(--green-500)" />
+                                </linearGradient>
+                            </defs>
+                            <circle class="g-bg" cx="90" cy="90" r="80" />
+                            <circle class="g-fg" id="gauge-fg" cx="90" cy="90" r="80" stroke-dasharray="503"
+                                stroke-dashoffset="503" />
+                        </svg>
+                        <div class="g-ctr">
+                            <div class="g-pct" id="gauge-pct">0%</div>
+                            <div class="g-lbl">Compliance</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid g3" style="margin-top:.5rem">
+                    <div style="text-align:center">
+                        <div style="font-size:1.4rem;font-weight:800;color:var(--slate-900)" id="c-insp">0</div>
+                        <div
+                            style="font-size:.6rem;color:var(--slate-400);text-transform:uppercase;letter-spacing:.06em">
+                            Inspections</div>
+                    </div>
+                    <div style="text-align:center">
+                        <div style="font-size:1.4rem;font-weight:800;color:var(--slate-900)" id="c-certs">0
+                        </div>
+                        <div
+                            style="font-size:.6rem;color:var(--slate-400);text-transform:uppercase;letter-spacing:.06em">
+                            Certifications</div>
+                    </div>
+                    <div style="text-align:center">
+                        <div style="font-size:1.4rem;font-weight:800;color:var(--slate-900)" id="c-pend">0</div>
+                        <div
+                            style="font-size:.6rem;color:var(--slate-400);text-transform:uppercase;letter-spacing:.06em">
+                            Pending</div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div
+                    style="font-size:.6rem;font-weight:600;color:var(--slate-400);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.7rem">
+                    Certifications</div>
+                <div id="cert-list" style="display:flex;flex-direction:column;gap:.4rem"><!-- DB-driven -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ──── DATABASE RECORDS (Manager CRUD) ──── -->
+    <section class="page" id="page-records">
+        <div class="pg-head">
+            <div>
+                <div class="crumb"><span>Home</span><span class="sep">›</span><span>System</span><span
+                        class="sep">›</span><span>Database</span></div>
+                <h2>Database Records</h2>
+                <p>View and manage all records stored in IndexedDB. Data persists across page reloads.</p>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary mgr-only" onclick="addNewRecord()"><i data-lucide="plus"
+                        style="width:14px;height:14px"></i> Add Record</button>
+                <button class="btn btn-outline" onclick="refreshRecords()"><i data-lucide="refresh-cw"
+                        style="width:14px;height:14px"></i> Refresh</button>
+                <button class="btn btn-outline" onclick="exportRecords()"><i data-lucide="download"
+                        style="width:14px;height:14px"></i> Export JSON</button>
+            </div>
+        </div>
+        <div class="grid g4" style="margin-bottom:1rem">
+            <div class="st st-card-btn st-active" data-store="workers" style="cursor:pointer"
+                onclick="showStore('workers')">
+                <div class="st-top">
+                    <div class="st-icon" style="background:var(--primary-50)"><i data-lucide="users"
+                            style="width:17px;height:17px;color:var(--primary)"></i></div>
+                </div>
+                <div class="st-val" id="db-workers">0</div>
+                <div class="st-label">Workers</div>
+            </div>
+            <div class="st st-card-btn" data-store="equipment_requests" style="cursor:pointer"
+                onclick="showStore('equipment_requests')">
+                <div class="st-top">
+                    <div class="st-icon" style="background:var(--amber-50)"><i data-lucide="clipboard-list"
+                            style="width:17px;height:17px;color:var(--amber-600)"></i></div>
+                </div>
+                <div class="st-val" id="db-requests">0</div>
+                <div class="st-label">Equipment Requests</div>
+            </div>
+            <div class="st st-card-btn" data-store="compliance" style="cursor:pointer"
+                onclick="showStore('compliance')">
+                <div class="st-top">
+                    <div class="st-icon" style="background:var(--green-50)"><i data-lucide="shield-check"
+                            style="width:17px;height:17px;color:var(--green-600)"></i></div>
+                </div>
+                <div class="st-val" id="db-compliance">0</div>
+                <div class="st-label">Compliance Records</div>
+            </div>
+            <div class="st st-card-btn" data-store="users" style="cursor:pointer" onclick="showStore('users')">
+                <div class="st-top">
+                    <div class="st-icon" style="background:var(--slate-100)"><i data-lucide="user-cog"
+                            style="width:17px;height:17px;color:var(--slate-600)"></i></div>
+                </div>
+                <div class="st-val" id="db-users">0</div>
+                <div class="st-label">Registered Users</div>
+            </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+            <table class="tbl" id="records-table">
+                <thead>
+                    <tr id="records-head"></tr>
+                </thead>
+                <tbody id="records-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    </main>
+    </div><!-- /app-shell -->
+
+    <!-- ═══════════════ MODAL ═══════════════ -->
+    <div class="modal-backdrop" id="modal-backdrop" onclick="closeModal()"></div>
+    <div class="modal" id="record-modal">
+        <div class="modal-head">
+            <h3 id="modal-title">Edit Record</h3><button class="btn btn-outline btn-sm" onclick="closeModal()"><svg
+                    width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                </svg></button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button
+                class="btn btn-primary" id="modal-save">Save Changes</button></div>
+    </div>
+
+    <script src="js/db.js"></script>
+    <script src="js/chatbot.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
